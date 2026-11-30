@@ -2,18 +2,29 @@
 
 Maintainers need to know what an issue is, which version it affects, and whether anyone has started work. This tool suggests those labels, flags unreliable answers for review, and presents the results in a read-only dashboard. It uses Python 3.10+, SQLite, and vanilla JavaScript with no runtime dependencies.
 
-On 24 synthetic issues, the first mock labeling cycle made **44 classifier calls** and applied **four rule-based bypasses**. The unchanged rerun made **zero calls**. Editing one open issue reran only its **two label groups**.
+![Offline dashboard with 24 synthetic issues. Issue 101 retains two labels flagged for review.](docs/dashboard.png)
 
-## Interview demo
+*Offline mock demo. The queue shows the last valid labels for issue #101 alongside a review flag.*
 
-From the repository root, run
+**Live Gemini benchmark:** The pipeline matched **70 of 72** reference labels across 24 synthetic issues, including four stage labels assigned by rule. It made **44 calls** on the first pass, **zero** on the unchanged rerun, and **two** after one issue changed. [Benchmark run](https://github.com/chouwwa/issue-triage-copilot/actions/runs/46389307958)
+
+## Quick start
+
+From a clean checkout with Python 3.10 or newer, run the offline demo. It creates a new database using the synthetic fixture and needs no API key.
 
 ~~~sh
 python -m scripts.demo_cycles --db demo.db
 python -m triage_copilot --db demo.db serve
 ~~~
 
-Open <http://127.0.0.1:8000>. Select **Needs review only** and expand issue **#101**. The deliberately invalid response marked its type and version for review and retained the prior values, `bug` and `2.4.1`. The dashboard reads label history from SQLite and updates on **Refresh data**. Searches, sorts, and saved views run in the browser.
+Open <http://127.0.0.1:8000>. Search for `blank canvas`, filter **Type** to **Bug**, and check **Needs review only**. Save the view, reset the filters, and select your saved view to return to issue **#101**.
+
+## Interview walkthrough
+
+1. **First pass.** Each of the 24 issues has two label groups. Four closed issues get their stage from a state rule, leaving 44 mock calls.
+2. **Unchanged rerun.** All 48 groups have validated results with matching fingerprints. The worker skips every group.
+3. **One edited issue.** Changing the body of #101 invalidates both of its groups. Two calls update the issue while the other 46 groups stay cached.
+4. **Invalid response and recovery.** After another edit, the demo injects an out-of-set answer. Expand #101 to see the retained `bug` and `2.4.1` labels marked for review. In another terminal, run `python -m triage_copilot --db demo.db label --provider mock --rpm 100`. The worker retries one flagged group and skips 47. Select **Refresh data** to see the review flag clear.
 
 | Mock cycle | Classifier calls | Skipped groups | Rule bypasses | Fallback calls |
 | --- | ---: | ---: | ---: | ---: |
@@ -24,7 +35,7 @@ Open <http://127.0.0.1:8000>. Select **Needs review only** and expand issue **#1
 
 [Recorded demo telemetry](docs/demo-metrics.json) includes the full run, estimated tokens, and measured local mock latency. Mock token counts are length-based estimates. The injected failure gives an aggregate fallback rate of **1/48 (2.08%)**.
 
-## Evaluation
+## Offline evaluation (mock classifier)
 
 ~~~sh
 python -m triage_copilot eval --provider mock
@@ -72,13 +83,22 @@ In the GitHub repository, open **Settings → Secrets and variables → Actions*
 
 The benchmark requests Gemini 3.5 Flash-Lite with minimal thinking and a 600-token output limit per response. It runs an initial pass, a no-change pass, and a pass after one edit. A provider error can leave the benchmark incomplete. Check the job summary and download the JSON report for measured accuracy, call counts, token usage, latency, and fallback rate.
 
-You can run the same benchmark locally after making `GEMINI_API_KEY` available in your shell environment.
+On **2026-11-30 UTC**, the workflow completed all three cycles on main at [`a8f36bc`](https://github.com/chouwwa/issue-triage-copilot/commit/a8f36bc3ed6fdba8d78892421becfd7adc4cca86), requesting `gemini-3.5-flash-lite`. [GitHub Actions run and job summary](https://github.com/chouwwa/issue-triage-copilot/actions/runs/46389307958)
 
-~~~sh
-python -m scripts.live_cycles --json live-metrics.json --markdown live-metrics.md
-~~~
+| First-pass field | Correct / total | Label source |
+| --- | ---: | --- |
+| Issue type | 24 / 24 | Gemini |
+| Affected version | 24 / 24 | Gemini |
+| Triage stage | 22 / 24 | 20 Gemini predictions and 4 closed-issue rule bypasses |
+| **Total** | **70 / 72** | **66 / 68 model predictions and 4 / 4 rule labels** |
 
-Live provider results are pending an authenticated run.
+| Live cycle | Gemini calls | Cached groups skipped | Rule bypasses |
+| --- | ---: | ---: | ---: |
+| First pass | 44 | 0 | 4 |
+| Unchanged rerun | 0 | 48 | 0 |
+| One open issue edited | 2 | 46 | 0 |
+
+Across all 46 calls, Gemini reported **10,898 prompt tokens** and **2,144 output tokens**. Attempt latency was **828.90 ms at p95**. The fallback rate was **0/46 (0%)**. Both stage errors passed validation, so neither triggered fallback. Accuracy here measures agreement with this fixture’s reference labels.
 
 API references are available for [GitHub Issues](https://docs.github.com/en/rest/issues/issues#list-repository-issues), [Gemini GenerateContent](https://ai.google.dev/api/generate-content), and [OpenAI Chat Completions](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create).
 
