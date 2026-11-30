@@ -1,1 +1,85 @@
-# issue-triage-copilot
+# Issue Triage Copilot
+
+Maintainers need to know what an issue is, which version it affects, and whether anyone has started work. This tool suggests those labels, flags unreliable answers for review, and presents the results in a read-only dashboard. It uses Python 3.10+, SQLite, and vanilla JavaScript with no runtime dependencies.
+
+On 24 synthetic issues, the first mock labeling cycle made **44 classifier calls** and applied **four rule-based bypasses**. The unchanged rerun made **zero calls**. Editing one open issue reran only its **two label groups**.
+
+## Interview demo
+
+From the repository root, run
+
+~~~sh
+python -m scripts.demo_cycles --db demo.db
+python -m triage_copilot --db demo.db serve
+~~~
+
+Open <http://127.0.0.1:8000>. Select **Needs review only** and expand issue **#101**. The deliberately invalid response marked its type and version for review and retained the prior values, `bug` and `2.4.1`. The dashboard reads label history from SQLite and updates on **Refresh data**. Searches, sorts, and saved views run in the browser.
+
+| Mock cycle | Classifier calls | Skipped groups | Rule bypasses | Fallback calls |
+| --- | ---: | ---: | ---: | ---: |
+| First pass | 44 | 0 | 4 | 0 |
+| Unchanged rerun | 0 | 48 | 0 | 0 |
+| One issue edited | 2 | 46 | 0 | 0 |
+| Invalid response injected | 2 | 46 | 0 | 1 |
+
+[Recorded demo telemetry](docs/demo-metrics.json) includes the full run, estimated tokens, and measured local mock latency. Mock token counts are length-based estimates. The injected failure gives an aggregate fallback rate of **1/48 (2.08%)**.
+
+## Evaluation
+
+~~~sh
+python -m triage_copilot eval --provider mock
+python -W error::ResourceWarning -m unittest discover -s tests -t . -v
+node --check triage_copilot/web/app.js
+~~~
+
+The expected labels for the synthetic fixture were recorded before the mock classifier was written. The results describe this small fixture.
+
+| Label | Correct / total | Flagged |
+| --- | ---: | ---: |
+| Issue type | 23 / 24 | 0 |
+| Affected version | 24 / 24 | 0 |
+| Triage stage | 24 / 24 | 0 |
+| **Total** | **71 / 72** | **0** |
+
+Triage stage includes four closed-issue bypasses. On issue **#124**, the classifier returned `question` for a blank-export report because its bug rules missed the wording. The answer passed enum validation, illustrating how an allowed label can still be incorrect. The miss is preserved in the benchmark.
+
+## Pipeline
+
+1. Ingest a fixture or read issues from a GitHub repository. Ingestion skips pull requests.
+2. Fingerprint the label group, provider, model, and issue fields. Skip groups with matching, validated results.
+3. Apply closed-state bypasses. Run pending groups within the request budget. One call can label several fields in a group.
+4. Validate exact enum values or version syntax. Flag missing or invalid fields and retain any prior valid value. Retry flagged groups during a later cycle.
+5. Append attempt telemetry and serve the queue through SQLite read-only connections.
+
+The rate budget is per process and tracks a rolling 60-second window. TPM admission uses an estimate and updates with provider-reported usage when available. Use one labeling worker per database for a shared quota. SQLite transactions serialize cache checks and writes while WAL keeps dashboard reads available. The issue body is escaped inside the prompt, and model responses are limited to label data.
+
+## CLI and provider adapters
+
+~~~sh
+python -m triage_copilot ingest --fixture data/sample_issues.json
+python -m triage_copilot label --provider mock --rpm 100
+python -m triage_copilot telemetry
+python -m triage_copilot serve
+~~~
+
+To read public GitHub issues, use `ingest --github OWNER/REPO --limit 50`. Set `GITHUB_TOKEN` for authenticated reads. Local databases and environment files are ignored by Git.
+
+Set `GEMINI_API_KEY` to enable Gemini, or `OPENAI_API_KEY` and optionally `OPENAI_BASE_URL` for an OpenAI-compatible API. Any issue text you label with a remote provider is sent to that provider. Use the fictional fixture for portfolio runs. Select a model and generation options supported by your API account in [the label config](config/labels.json).
+
+### Live Gemini benchmark
+
+In the GitHub repository, open **Settings → Secrets and variables → Actions** and add a repository secret named `GEMINI_API_KEY`. In **Actions**, select **Live labeling metrics**, choose the default branch, and select **Run workflow**. This workflow runs only when triggered manually and passes the secret only to the benchmark step. It uses the repository's 24 fictional issues.
+
+The benchmark requests Gemini 3.5 Flash-Lite with minimal thinking and a 600-token output limit per response. It runs an initial pass, a no-change pass, and a pass after one edit. A provider error can leave the benchmark incomplete. Check the job summary and download the JSON report for measured accuracy, call counts, token usage, latency, and fallback rate.
+
+You can run the same benchmark locally after making `GEMINI_API_KEY` available in your shell environment.
+
+~~~sh
+python -m scripts.live_cycles --json live-metrics.json --markdown live-metrics.md
+~~~
+
+Live provider results are pending an authenticated run.
+
+API references are available for [GitHub Issues](https://docs.github.com/en/rest/issues/issues#list-repository-issues), [Gemini GenerateContent](https://ai.google.dev/api/generate-content), and [OpenAI Chat Completions](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create).
+
+MIT © 2026 Waylon Chan

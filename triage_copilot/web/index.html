@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Issue Triage Copilot</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-content"><span class="brand-mark" aria-hidden="true">⌘</span>
+      <strong>Issue Triage Copilot</strong><span class="spacer"></span>
+      <button id="refresh" type="button">Refresh data</button>
+    </div>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="heading">
+      <p id="repo" class="repository">Loading repository…</p>
+      <h1 id="heading">Triage queue</h1>
+      <p>Review suggested labels and see how the last 24 hours of labeling performed.</p>
+    </section>
+    <section class="metrics" aria-label="Labeling metrics">
+      <div class="metric"><span>Classifier calls</span><strong id="k-calls">—</strong></div>
+      <div class="metric"><span>Fallback rate</span><strong id="k-fallback">—</strong></div>
+      <div class="metric"><span id="tokens-label">Total tokens</span><strong id="k-tokens">—</strong></div>
+      <div class="metric"><span>p95 latency</span><strong id="k-p95">—</strong></div>
+      <div class="metric"><span>Needs review</span><strong id="k-flagged">—</strong></div>
+    </section>
+    <section class="queue" aria-label="Issue queue">
+      <div class="controls">
+        <label class="search">Search issues<input id="search" type="search" placeholder="Search title or description"></label>
+        <div id="filters" class="filters"></div>
+        <label class="check"><input id="only-flagged" type="checkbox"> Needs review only</label>
+      </div>
+      <div class="view-bar">
+        <label for="view-select">Saved views</label>
+        <select id="view-select"><option value="">Select a view</option></select>
+        <button id="view-save" type="button">Save current view</button>
+        <button id="view-delete" type="button" disabled>Delete view</button>
+        <button id="reset" type="button">Reset filters</button>
+        <span class="spacer"></span>
+        <details class="columns"><summary>Columns</summary><div id="col-toggles"></div></details>
+      </div>
+      <p class="status" id="status" role="status" hidden></p>
+      <div class="table-scroll">
+        <table id="grid"><caption class="visually-hidden">Issue label suggestions</caption>
+          <thead id="head"></thead><tbody id="body"></tbody>
+        </table>
+      </div>
+      <p class="count" id="count" aria-live="polite">Loading issues…</p>
+    </section>
+  </main>
+  <dialog id="save-dialog">
+    <form method="dialog">
+      <label for="view-name">View name</label>
+      <input id="view-name" maxlength="60" required autocomplete="off">
+      <div class="view-bar dialog-actions">
+        <button id="save-cancel" type="submit" value="cancel" formnovalidate>Cancel</button>
+        <button type="submit" value="save">Save view</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,93 @@
+{
+  "provider": "mock",
+  "cycles": [
+    {
+      "name": "initial",
+      "issues": 24,
+      "skipped": 0,
+      "bypassed": 4,
+      "deferred": 0,
+      "model_calls": 44,
+      "ok": 44,
+      "fallback": 0,
+      "prompt_tokens": 11086,
+      "output_tokens": 936,
+      "quota_exhausted": false
+    },
+    {
+      "name": "unchanged",
+      "issues": 24,
+      "skipped": 48,
+      "bypassed": 0,
+      "deferred": 0,
+      "model_calls": 0,
+      "ok": 0,
+      "fallback": 0,
+      "prompt_tokens": 0,
+      "output_tokens": 0,
+      "quota_exhausted": false
+    },
+    {
+      "name": "one_issue_edited",
+      "issues": 24,
+      "skipped": 46,
+      "bypassed": 0,
+      "deferred": 0,
+      "model_calls": 2,
+      "ok": 2,
+      "fallback": 0,
+      "prompt_tokens": 516,
+      "output_tokens": 41,
+      "quota_exhausted": false
+    },
+    {
+      "name": "invalid_response",
+      "issues": 24,
+      "skipped": 46,
+      "bypassed": 0,
+      "deferred": 0,
+      "model_calls": 2,
+      "ok": 1,
+      "fallback": 1,
+      "prompt_tokens": 534,
+      "output_tokens": 42,
+      "quota_exhausted": false
+    }
+  ],
+  "review": {
+    "issue": "acme/widgets#101",
+    "labels": {
+      "type": {
+        "value": "bug",
+        "flag": "invalid"
+      },
+      "affected_version": {
+        "value": "2.4.1",
+        "flag": "invalid"
+      }
+    }
+  },
+  "telemetry": {
+    "model_calls": 48,
+    "fallback_rate": 0.0208,
+    "prompt_tokens": 12136,
+    "output_tokens": 1019,
+    "latency_ms_p50": 0.023,
+    "latency_ms_p95": 0.144,
+    "by_status": {
+      "ok": 47,
+      "bypass": 4,
+      "invalid": 1
+    },
+    "per_model": {
+      "heuristic-v1": {
+        "model_calls": 48,
+        "fallback_rate": 0.0208,
+        "prompt_tokens": 12136,
+        "output_tokens": 1019,
+        "latency_ms_p50": 0.023,
+        "latency_ms_p95": 0.144
+      }
+    }
+  }
+}

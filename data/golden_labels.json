@@ -1,0 +1,122 @@
+{
+  "acme/widgets#101": {
+    "type": "bug",
+    "affected_version": "2.4.1",
+    "triage_stage": "needs_triage"
+  },
+  "acme/widgets#102": {
+    "type": "feature_request",
+    "affected_version": "N/A",
+    "triage_stage": "needs_triage"
+  },
+  "acme/widgets#103": {
+    "type": "question",
+    "affected_version": "N/A",
+    "triage_stage": "needs_triage"
+  },
+  "acme/widgets#104": {
+    "type": "documentation",
+    "affected_version": "N/A",
+    "triage_stage": "needs_triage"
+  },
+  "acme/widgets#105": {
+    "type": "bug",
+    "affected_version": "v2.3",
+    "triage_stage": "investigating"
+  },
+  "acme/widgets#106": {
+    "type": "feature_request",
+    "affected_version": "N/A",
+    "triage_stage": "fix_in_review"
+  },
+  "acme/widgets#107": {
+    "type": "documentation",
+    "affected_version": "N/A",
+    "triage_stage": "fix_pending_release"
+  },
+  "acme/widgets#108": {
+    "type": "question",
+    "affected_version": "2.4.0",
+    "triage_stage": "needs_triage"
+  },
+  "acme/widgets#109": {
+    "type": "bug",
+    "affected_version": "2.3.1",
+    "triage_stage": "fix_pending_release"
+  },
+  "acme/widgets#110": {
+    "type": "feature_request",
+    "affected_version": "N/A",
+    "triage_stage": "investigating"
+  },
+  "acme/widgets#111": {
+    "type": "documentation",
+    "affected_version": "N/A",
+    "triage_stage": "fix_in_review"
+  },
+  "acme/widgets#112": {
+    "type": "question",
+    "affected_version": "N/A",
+    "triage_stage": "needs_triage"
+  },
+  "acme/widgets#113": {
+    "type": "bug",
+    "affected_version": "2.4.2",
+    "triage_stage": "investigating"
+  },
+  "acme/widgets#114": {
+    "type": "feature_request",
+    "affected_version": "N/A",
+    "triage_stage": "fix_pending_release"
+  },
+  "acme/widgets#115": {
+    "type": "question",
+    "affected_version": "2.3.0",
+    "triage_stage": "needs_triage"
+  },
+  "acme/widgets#116": {
+    "type": "documentation",
+    "affected_version": "N/A",
+    "triage_stage": "needs_triage"
+  },
+  "acme/widgets#117": {
+    "type": "bug",
+    "affected_version": "v3.0-beta",
+    "triage_stage": "fix_in_review"
+  },
+  "acme/widgets#118": {
+    "type": "feature_request",
+    "affected_version": "N/A",
+    "triage_stage": "needs_triage"
+  },
+  "acme/widgets#119": {
+    "type": "bug",
+    "affected_version": "2.4.1",
+    "triage_stage": "needs_triage"
+  },
+  "acme/widgets#120": {
+    "type": "question",
+    "affected_version": "N/A",
+    "triage_stage": "needs_triage"
+  },
+  "acme/widgets#121": {
+    "type": "bug",
+    "affected_version": "2.3.2",
+    "triage_stage": "resolved"
+  },
+  "acme/widgets#122": {
+    "type": "feature_request",
+    "affected_version": "N/A",
+    "triage_stage": "wont_fix"
+  },
+  "acme/widgets#123": {
+    "type": "documentation",
+    "affected_version": "N/A",
+    "triage_stage": "resolved"
+  },
+  "acme/widgets#124": {
+    "type": "bug",
+    "affected_version": "2.4.2",
+    "triage_stage": "wont_fix"
+  }
+}

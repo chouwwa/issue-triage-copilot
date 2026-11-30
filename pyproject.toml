@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "issue-triage-copilot"
+version = "0.1.0"
+description = "Change-only issue labeling with a read-only review queue"
+requires-python = ">=3.10"
+dependencies = []
+license = {file = "LICENSE"}
+
+[project.scripts]
+triage-copilot = "triage_copilot.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["triage_copilot*"]
+
+[tool.setuptools.package-data]
+triage_copilot = ["web/*"]

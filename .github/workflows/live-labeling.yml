@@ -1,0 +1,38 @@
+name: Live labeling metrics
+on: workflow_dispatch
+permissions:
+  contents: read
+concurrency:
+  group: live-labeling-metrics
+  cancel-in-progress: false
+jobs:
+  gemini:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run three cycles against the synthetic fixture
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python -m scripts.live_cycles --json live-metrics.json --markdown live-metrics.md
+      - name: Add metrics to the job summary
+        if: always()
+        run: |
+          if test -f live-metrics.md; then
+            cat live-metrics.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload metrics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-labeling-metrics
+          path: |
+            live-metrics.json
+            live-metrics.md
+          if-no-files-found: ignore

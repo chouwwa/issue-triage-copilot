@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "groups": [
+    {
+      "name": "fast",
+      "model": "gemini-2.5-pro",
+      "generation": {"temperature": 0.0, "thinking_budget": 32768, "max_output_tokens": 40960},
+      "labels": [
+        {"name": "type", "kind": "enum", "cards": [
+          {"value": "bug", "instruction": "Reports existing behavior that fails or contradicts expectations.", "signals": ["crash", "regression", "incorrect output"]},
+          {"value": "feature_request", "instruction": "Asks for a new capability or a change in behavior.", "signals": ["please add", "support for", "new option"]},
+          {"value": "question", "instruction": "Asks for help understanding or using existing behavior.", "signals": ["how do I", "where is", "can I"]},
+          {"value": "documentation", "instruction": "Requests a correction or addition to written documentation.", "signals": ["guide", "docs", "example"]}
+        ]},
+        {"name": "affected_version", "kind": "extracted", "instruction": "Copy the affected app version verbatim. Use N/A when none is stated.", "validator": {"type": "regex", "pattern": "^(N/A|v?\\d+\\.\\d+(\\.\\d+)?([-.][0-9A-Za-z]+)?)$"}}
+      ]
+    },
+    {
+      "name": "accurate",
+      "model": "gemini-2.5-pro",
+      "generation": {"temperature": 0.0, "thinking_budget": 32768, "max_output_tokens": 40960},
+      "labels": [
+        {"name": "triage_stage", "kind": "enum", "cards": [
+          {"value": "fix_pending_release", "instruction": "The fix has merged and is awaiting release.", "signals": ["merged", "awaiting release"]},
+          {"value": "fix_in_review", "instruction": "A proposed fix is open for review.", "signals": ["PR is open for review"]},
+          {"value": "investigating", "instruction": "Investigation or reproduction has started.", "signals": ["investigating", "reproduced"]},
+          {"value": "needs_triage", "instruction": "Open issue without evidence of progress.", "signals": []},
+          {"value": "resolved", "instruction": "Closed because work was completed.", "signals": ["closed", "completed"]},
+          {"value": "wont_fix", "instruction": "Closed because work is not planned.", "signals": ["closed", "not_planned"]}
+        ], "bypass": [
+          {"when": {"state": "closed", "state_reason": "completed"}, "value": "resolved"},
+          {"when": {"state": "closed", "state_reason": "not_planned"}, "value": "wont_fix"}
+        ]}
+      ]
+    }
+  ]
+}
