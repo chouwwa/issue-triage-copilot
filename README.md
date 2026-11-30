@@ -2,18 +2,29 @@
 
 Maintainers need to know what an issue is, which version it affects, and whether anyone has started work. This tool suggests those labels, flags unreliable answers for review, and presents the results in a read-only dashboard. It uses Python 3.10+, SQLite, and vanilla JavaScript with no runtime dependencies.
 
+![Offline dashboard with 24 synthetic issues. Issue 101 retains two labels flagged for review.](docs/dashboard.png)
+
+*Offline mock demo. The queue shows the last valid labels for issue #101 alongside a review flag.*
+
 On 24 synthetic issues, the first mock labeling cycle made **44 classifier calls** and applied **four rule-based bypasses**. The unchanged rerun made **zero calls**. Editing one open issue reran only its **two label groups**.
 
-## Interview demo
+## Quick start
 
-From the repository root, run
+From a clean checkout with Python 3.10 or newer, run the offline demo. It creates a new database using the synthetic fixture and needs no API key.
 
 ~~~sh
 python -m scripts.demo_cycles --db demo.db
 python -m triage_copilot --db demo.db serve
 ~~~
 
-Open <http://127.0.0.1:8000>. Select **Needs review only** and expand issue **#101**. The deliberately invalid response marked its type and version for review and retained the prior values, `bug` and `2.4.1`. The dashboard reads label history from SQLite and updates on **Refresh data**. Searches, sorts, and saved views run in the browser.
+Open <http://127.0.0.1:8000>. Search for `blank canvas`, filter **Type** to **Bug**, and check **Needs review only**. Save the view, reset the filters, and select your saved view to return to issue **#101**.
+
+## Interview walkthrough
+
+1. **First pass.** Each of the 24 issues has two label groups. Four closed issues get their stage from a state rule, leaving 44 mock calls.
+2. **Unchanged rerun.** All 48 groups have validated results with matching fingerprints. The worker skips every group.
+3. **One edited issue.** Changing the body of #101 invalidates both of its groups. Two calls update the issue while the other 46 groups stay cached.
+4. **Invalid response and recovery.** After another edit, the demo injects an out-of-set answer. Expand #101 to see the retained `bug` and `2.4.1` labels marked for review. In another terminal, run `python -m triage_copilot --db demo.db label --provider mock --rpm 100`. The worker retries one flagged group and skips 47. Select **Refresh data** to see the review flag clear.
 
 | Mock cycle | Classifier calls | Skipped groups | Rule bypasses | Fallback calls |
 | --- | ---: | ---: | ---: | ---: |
@@ -24,7 +35,7 @@ Open <http://127.0.0.1:8000>. Select **Needs review only** and expand issue **#1
 
 [Recorded demo telemetry](docs/demo-metrics.json) includes the full run, estimated tokens, and measured local mock latency. Mock token counts are length-based estimates. The injected failure gives an aggregate fallback rate of **1/48 (2.08%)**.
 
-## Evaluation
+## Offline evaluation (mock classifier)
 
 ~~~sh
 python -m triage_copilot eval --provider mock
